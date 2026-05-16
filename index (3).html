@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Club — Rawalpindi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e11d2e;
+    --red-dark: #b91c1c;
+    --black: #0a0a0a;
+    --black2: #111111;
+    --black3: #1a1a1a;
+    --gray: #2a2a2a;
+    --gray-light: #3a3a3a;
+    --text: #f0f0f0;
+    --text-muted: #999;
+    --white: #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Barlow',sans-serif; background:var(--black); color:var(--text); overflow-x:hidden; }
+
+  /* ── NAV ── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 5%; height:70px;
+    background:rgba(10,10,10,0.95); border-bottom:2px solid var(--red);
+    backdrop-filter:blur(10px);
+  }
+  .logo { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--white); letter-spacing:3px; cursor:pointer; }
+  .logo span { color:var(--red); }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a { color:var(--text-muted); text-decoration:none; font-weight:600; font-size:.85rem; letter-spacing:2px; text-transform:uppercase; transition:color .3s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--red); }
+  .nav-cta { background:var(--red); color:#fff; padding:.5rem 1.4rem; border:none; font-family:'Barlow',sans-serif; font-weight:700; font-size:.85rem; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:background .3s; }
+  .nav-cta:hover { background:var(--red-dark); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+  .hamburger span { display:block; width:26px; height:2px; background:var(--white); transition:.3s; }
+
+  /* ── PAGES ── */
+  .page { display:none; min-height:100vh; padding-top:70px; }
+  .page.active { display:block; }
+
+  /* ══════════════════════════
+     PAGE 1 — HOME
+  ══════════════════════════ */
+  .hero {
+    min-height: calc(100vh - 70px);
+    display:flex; align-items:center;
+    position:relative; overflow:hidden;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 50%, #0a0a0a 100%);
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(225,29,46,0.04) 80px, rgba(225,29,46,0.04) 81px),
+                repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(225,29,46,0.04) 80px, rgba(225,29,46,0.04) 81px);
+  }
+  .hero-content { position:relative; z-index:2; padding:0 8%; max-width:900px; }
+  .hero-badge { display:inline-block; background:var(--red); color:#fff; font-size:.75rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; padding:.35rem 1rem; margin-bottom:1.5rem; }
+  .hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(4rem,10vw,8rem); line-height:.95; color:var(--white); margin-bottom:1.5rem; }
+  .hero h1 span { color:var(--red); display:block; }
+  .hero p { font-size:1.1rem; color:var(--text-muted); max-width:500px; margin-bottom:2.5rem; line-height:1.7; }
+  .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-primary { background:var(--red); color:#fff; padding:.85rem 2.5rem; border:none; font-family:'Barlow',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+  .btn-primary:hover { background:var(--red-dark); transform:translateY(-2px); }
+  .btn-outline { background:transparent; color:var(--white); padding:.85rem 2.5rem; border:2px solid var(--white); font-family:'Barlow',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+  .btn-outline:hover { border-color:var(--red); color:var(--red); }
+  .hero-stats { position:absolute; right:8%; bottom:10%; display:flex; gap:3rem; z-index:2; }
+  .stat { text-align:center; }
+  .stat-num { font-family:'Bebas Neue',sans-serif; font-size:3rem; color:var(--red); line-height:1; }
+  .stat-label { font-size:.75rem; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; }
+  .hero-line { position:absolute; right:0; top:0; bottom:0; width:4px; background:var(--red); }
+
+  /* features strip */
+  .features-strip { background:var(--red); display:flex; justify-content:space-around; flex-wrap:wrap; padding:1.2rem 5%; gap:1rem; }
+  .feature-item { display:flex; align-items:center; gap:.8rem; color:#fff; font-weight:700; font-size:.85rem; letter-spacing:1px; text-transform:uppercase; }
+  .feature-icon { font-size:1.4rem; }
+
+  /* about strip on home */
+  .home-about { padding:6rem 8%; display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+  .home-about-img { position:relative; }
+  .about-img-box {
+    background: linear-gradient(135deg, var(--gray) 0%, var(--black2) 100%);
+    height:400px; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .about-img-box::after { content:''; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--red); }
+  .about-img-inner { font-family:'Bebas Neue',sans-serif; font-size:8rem; color:rgba(225,29,46,0.15); }
+  .about-tag { position:absolute; bottom:-20px; right:-20px; background:var(--red); padding:1.5rem 2rem; }
+  .about-tag strong { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; color:#fff; display:block; line-height:1; }
+  .about-tag span { font-size:.7rem; color:rgba(255,255,255,0.7); letter-spacing:2px; text-transform:uppercase; }
+  .section-label { font-size:.75rem; color:var(--red); font-weight:700; letter-spacing:3px; text-transform:uppercase; margin-bottom:1rem; }
+  .section-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,5vw,4rem); color:var(--white); line-height:1.05; margin-bottom:1.5rem; }
+  .section-title span { color:var(--red); }
+  .section-body { color:var(--text-muted); line-height:1.8; margin-bottom:2rem; }
+
+  /* services on home */
+  .home-services { background:var(--black2); padding:6rem 8%; }
+  .section-header { text-align:center; margin-bottom:4rem; }
+  .services-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2px; }
+  .service-card {
+    background:var(--black3); padding:2.5rem 2rem;
+    position:relative; overflow:hidden; cursor:pointer;
+    transition:all .3s;
+  }
+  .service-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--red); transform:scaleX(0); transition:transform .3s; transform-origin:left; }
+  .service-card:hover::before { transform:scaleX(1); }
+  .service-card:hover { background:var(--gray); }
+  .service-num { font-family:'Bebas Neue',sans-serif; font-size:4rem; color:rgba(225,29,46,0.15); line-height:1; margin-bottom:1rem; }
+  .service-card h3 { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; color:var(--white); margin-bottom:.8rem; letter-spacing:1px; }
+  .service-card p { color:var(--text-muted); font-size:.9rem; line-height:1.7; }
+  .service-icon { font-size:2.5rem; margin-bottom:1rem; }
+
+  /* ══════════════════════════
+     PAGE 2 — TRAINERS
+  ══════════════════════════ */
+  .page-hero { background:var(--black2); padding:5rem 8% 3rem; border-bottom:3px solid var(--red); }
+  .page-hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,7vw,6rem); color:var(--white); }
+  .page-hero h1 span { color:var(--red); }
+  .page-hero p { color:var(--text-muted); margin-top:.5rem; font-size:1rem; }
+  .trainers-section { padding:5rem 8%; }
+  .trainers-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; }
+  .trainer-card { background:var(--black2); overflow:hidden; transition:transform .3s; }
+  .trainer-card:hover { transform:translateY(-6px); }
+  .trainer-img {
+    height:280px; background:linear-gradient(135deg, var(--gray) 0%, var(--black3) 100%);
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  }
+  .trainer-img-icon { font-size:6rem; opacity:.3; }
+  .trainer-badge { position:absolute; top:1rem; left:1rem; background:var(--red); color:#fff; font-size:.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.3rem .8rem; }
+  .trainer-info { padding:1.5rem; }
+  .trainer-info h3 { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; color:var(--white); letter-spacing:1px; }
+  .trainer-info .role { color:var(--red); font-size:.8rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:.8rem; }
+  .trainer-info p { color:var(--text-muted); font-size:.9rem; line-height:1.6; }
+  .trainer-stats { display:flex; gap:1.5rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--gray); }
+  .t-stat span { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; color:var(--red); display:block; }
+  .t-stat small { font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* ══════════════════════════
+     PAGE 3 — MEMBERSHIP
+  ══════════════════════════ */
+  .membership-section { padding:5rem 8%; }
+  .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:2px; margin-top:3rem; }
+  .plan-card { background:var(--black2); padding:2.5rem 2rem; position:relative; transition:all .3s; border-bottom:3px solid transparent; }
+  .plan-card.featured { background:var(--red); border-bottom-color:var(--red-dark); }
+  .plan-card:not(.featured):hover { border-bottom-color:var(--red); background:var(--black3); }
+  .plan-badge { position:absolute; top:1rem; right:1rem; background:var(--white); color:var(--red); font-size:.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.2rem .6rem; }
+  .plan-name { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; color:var(--white); letter-spacing:1px; margin-bottom:.3rem; }
+  .plan-price { margin:1.5rem 0; }
+  .plan-price .currency { font-size:1rem; color:var(--text-muted); vertical-align:top; margin-top:.4rem; display:inline-block; }
+  .plan-card.featured .currency { color:rgba(255,255,255,.7); }
+  .plan-price .amount { font-family:'Bebas Neue',sans-serif; font-size:3.5rem; color:var(--white); line-height:1; }
+  .plan-price .period { font-size:.8rem; color:var(--text-muted); margin-left:.3rem; }
+  .plan-card.featured .period { color:rgba(255,255,255,.7); }
+  .plan-features { list-style:none; margin:1.5rem 0 2rem; }
+  .plan-features li { padding:.5rem 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:.9rem; color:var(--text-muted); display:flex; align-items:center; gap:.6rem; }
+  .plan-card.featured .plan-features li { color:rgba(255,255,255,.85); border-bottom-color:rgba(255,255,255,.15); }
+  .plan-features li::before { content:'✓'; color:var(--red); font-weight:700; }
+  .plan-card.featured .plan-features li::before { color:var(--white); }
+  .btn-plan { width:100%; padding:.8rem; border:2px solid var(--red); background:transparent; color:var(--red); font-family:'Barlow',sans-serif; font-weight:700; font-size:.85rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+  .btn-plan:hover { background:var(--red); color:#fff; }
+  .plan-card.featured .btn-plan { border-color:#fff; color:#fff; }
+  .plan-card.featured .btn-plan:hover { background:#fff; color:var(--red); }
+
+  /* BMI Calculator */
+  .bmi-section { background:var(--black2); padding:5rem 8%; }
+  .bmi-container { max-width:700px; margin:0 auto; }
+  .bmi-form { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:2.5rem; }
+  .form-group { display:flex; flex-direction:column; gap:.5rem; }
+  .form-group label { font-size:.8rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); }
+  .form-group input, .form-group select {
+    background:var(--black3); border:1px solid var(--gray-light); color:var(--text);
+    padding:.9rem 1.2rem; font-family:'Barlow',sans-serif; font-size:1rem;
+    outline:none; transition:border-color .3s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:var(--red); }
+  .form-group select option { background:var(--black3); }
+  .bmi-btn { grid-column:1/-1; background:var(--red); color:#fff; padding:1rem; border:none; font-family:'Barlow',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:background .3s; }
+  .bmi-btn:hover { background:var(--red-dark); }
+  .bmi-result { grid-column:1/-1; background:var(--black3); border-left:4px solid var(--red); padding:1.5rem; display:none; }
+  .bmi-result.show { display:block; }
+  .bmi-result .bmi-value { font-family:'Bebas Neue',sans-serif; font-size:3rem; color:var(--red); }
+  .bmi-result .bmi-cat { font-weight:700; color:var(--white); margin-bottom:.5rem; }
+  .bmi-result .bmi-msg { color:var(--text-muted); font-size:.9rem; line-height:1.6; }
+
+  /* ══════════════════════════
+     PAGE 4 — GALLERY / ABOUT
+  ══════════════════════════ */
+  .about-section { padding:5rem 8%; display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start; }
+  .about-blocks { display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem; }
+  .about-block { display:flex; gap:1.2rem; align-items:flex-start; }
+  .about-block-icon { background:var(--red); width:48px; height:48px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+  .about-block h4 { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; color:var(--white); margin-bottom:.3rem; letter-spacing:1px; }
+  .about-block p { color:var(--text-muted); font-size:.9rem; line-height:1.6; }
+  .gallery-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .gallery-item {
+    aspect-ratio:1; background:var(--black3);
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; opacity:.6; position:relative; overflow:hidden;
+    transition:opacity .3s;
+  }
+  .gallery-item:hover { opacity:1; }
+  .gallery-item:first-child { grid-column:span 2; aspect-ratio:2/1; }
+  .gallery-item::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg, var(--red) 0%, transparent 60%); opacity:0; transition:opacity .3s; }
+  .gallery-item:hover::after { opacity:.3; }
+
+  /* values */
+  .values-section { background:var(--black2); padding:4rem 8%; }
+  .values-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2px; margin-top:3rem; }
+  .value-card { background:var(--black3); padding:2rem; text-align:center; }
+  .value-num { font-family:'Bebas Neue',sans-serif; font-size:3.5rem; color:var(--red); line-height:1; }
+  .value-label { font-size:.8rem; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-top:.3rem; }
+
+  /* ══════════════════════════
+     PAGE 5 — CONTACT
+  ══════════════════════════ */
+  .contact-section { padding:5rem 8%; display:grid; grid-template-columns:1fr 1.5fr; gap:5rem; }
+  .contact-info { }
+  .contact-info-item { display:flex; gap:1.2rem; align-items:flex-start; margin-bottom:2rem; }
+  .contact-icon { background:var(--red); width:48px; height:48px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+  .contact-info-item h4 { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; color:var(--white); letter-spacing:1px; margin-bottom:.3rem; }
+  .contact-info-item p { color:var(--text-muted); font-size:.9rem; line-height:1.6; }
+  .contact-form-wrap {}
+  .contact-form { display:flex; flex-direction:column; gap:1.2rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+  .contact-form input, .contact-form textarea, .contact-form select {
+    background:var(--black2); border:1px solid var(--gray-light); color:var(--text);
+    padding:.9rem 1.2rem; font-family:'Barlow',sans-serif; font-size:.95rem;
+    outline:none; transition:border-color .3s; width:100%;
+  }
+  .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-color:var(--red); }
+  .contact-form textarea { resize:vertical; min-height:130px; }
+  .contact-form select option { background:var(--black2); }
+  .contact-submit { background:var(--red); color:#fff; padding:1rem 2.5rem; border:none; font-family:'Barlow',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:background .3s; align-self:flex-start; }
+  .contact-submit:hover { background:var(--red-dark); }
+  .form-success { background:rgba(225,29,46,.1); border-left:4px solid var(--red); padding:1rem 1.5rem; color:var(--white); display:none; }
+  .form-success.show { display:block; }
+
+  /* hours table */
+  .hours-section { background:var(--black2); padding:4rem 8%; }
+  .hours-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; margin-top:2.5rem; }
+  .hours-card { background:var(--black3); padding:2rem; }
+  .hours-card h3 { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; color:var(--red); letter-spacing:1px; margin-bottom:1.2rem; }
+  .hours-row { display:flex; justify-content:space-between; padding:.5rem 0; border-bottom:1px solid var(--gray); font-size:.9rem; }
+  .hours-row:last-child { border:none; }
+  .hours-row .day { color:var(--text-muted); }
+  .hours-row .time { color:var(--white); font-weight:600; }
+
+  /* ── FOOTER ── */
+  footer { background:var(--black2); border-top:2px solid var(--red); padding:4rem 8% 2rem; }
+  .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr; gap:4rem; margin-bottom:3rem; }
+  .footer-brand .logo { font-size:1.8rem; margin-bottom:1rem; display:block; }
+  .footer-brand p { color:var(--text-muted); font-size:.9rem; line-height:1.7; max-width:300px; }
+  .footer-col h4 { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; color:var(--white); letter-spacing:2px; margin-bottom:1.2rem; }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { padding:.3rem 0; }
+  .footer-col ul li a { color:var(--text-muted); text-decoration:none; font-size:.9rem; transition:color .3s; }
+  .footer-col ul li a:hover { color:var(--red); }
+  .footer-bottom { border-top:1px solid var(--gray); padding-top:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .footer-bottom p { color:var(--text-muted); font-size:.8rem; }
+  .social-links { display:flex; gap:1rem; }
+  .social-link { width:36px; height:36px; border:1px solid var(--gray-light); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:.9rem; text-decoration:none; transition:all .3s; cursor:pointer; }
+  .social-link:hover { border-color:var(--red); color:var(--red); }
+
+  /* ── MOBILE ── */
+  @media(max-width:900px) {
+    .hero-stats { position:relative; right:auto; bottom:auto; justify-content:flex-start; margin-top:3rem; }
+    .home-about { grid-template-columns:1fr; gap:2rem; }
+    .about-tag { display:none; }
+    .about-section { grid-template-columns:1fr; }
+    .gallery-grid { grid-template-columns:repeat(2,1fr); }
+    .gallery-item:first-child { grid-column:span 2; }
+    .contact-section { grid-template-columns:1fr; gap:3rem; }
+    .footer-top { grid-template-columns:1fr 1fr; }
+    .footer-brand { grid-column:1/-1; }
+    .bmi-form { grid-template-columns:1fr; }
+    .form-row { grid-template-columns:1fr; }
+  }
+  @media(max-width:600px) {
+    .nav-links { display:none; flex-direction:column; position:absolute; top:70px; left:0; right:0; background:var(--black2); padding:1rem 5%; gap:0; }
+    .nav-links.open { display:flex; }
+    .nav-links a { padding:.8rem 0; border-bottom:1px solid var(--gray); }
+    .hamburger { display:flex; }
+    .nav-cta { display:none; }
+    .hero h1 { font-size:3.5rem; }
+    .features-strip { gap:.5rem; }
+    .plans-grid { grid-template-columns:1fr; }
+    .footer-top { grid-template-columns:1fr; }
+    .values-grid { grid-template-columns:repeat(2,1fr); }
+    .gallery-grid { grid-template-columns:1fr 1fr; }
+    .trainers-grid { grid-template-columns:1fr; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  .page.active .hero-content > * { animation: fadeUp .6s ease both; }
+  .page.active .hero-content > *:nth-child(1) { animation-delay:.1s; }
+  .page.active .hero-content > *:nth-child(2) { animation-delay:.2s; }
+  .page.active .hero-content > *:nth-child(3) { animation-delay:.3s; }
+  .page.active .hero-content > *:nth-child(4) { animation-delay:.4s; }
+  .page.active .hero-content > *:nth-child(5) { animation-delay:.5s; }
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav>
+  <div class="logo" onclick="showPage('home')">FITNESS<span>CLUB</span></div>
+  <ul class="nav-links" id="navLinks">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <a href="#" onclick="showPage('trainers')" id="nav-trainers">Trainers</a>
+    <a href="#" onclick="showPage('membership')" id="nav-membership">Membership</a>
+    <a href="#" onclick="showPage('about')" id="nav-about">About</a>
+    <a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a>
+  </ul>
+  <button class="nav-cta" onclick="showPage('membership')">Join Now</button>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     PAGE 1 — HOME
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-line"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Rawalpindi's Premier Gym</div>
+      <h1>FORGE YOUR<span>STRONGEST</span>BODY</h1>
+      <p>World-class equipment, elite trainers, and a community built around one goal — your transformation.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('membership')">View Memberships</button>
+        <button class="btn-outline" onclick="showPage('trainers')">Meet Trainers</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Members</div></div>
+        <div class="stat"><div class="stat-num">15+</div><div class="stat-label">Trainers</div></div>
+        <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Years</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Strip -->
+  <div class="features-strip">
+    <div class="feature-item"><span class="feature-icon">💪</span> Weight Training</div>
+    <div class="feature-item"><span class="feature-icon">🏃</span> Cardio Zone</div>
+    <div class="feature-item"><span class="feature-icon">🥊</span> Boxing & MMA</div>
+    <div class="feature-item"><span class="feature-icon">🕐</span> Open 5AM – 12AM</div>
+    <div class="feature-item"><span class="feature-icon">🅿️</span> Free Parking</div>
+  </div>
+
+  <!-- About Preview -->
+  <section class="home-about">
+    <div class="home-about-img">
+      <div class="about-img-box">
+        <div class="about-img-inner">FC</div>
+      </div>
+      <div class="about-tag">
+        <strong>10+</strong>
+        <span>Years of Excellence</span>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">About Fitness Club</div>
+      <h2 class="section-title">WHERE CHAMPIONS<span> ARE MADE</span></h2>
+      <p class="section-body">Located in the heart of Westridge, Rawalpindi, Fitness Club has been transforming lives for over a decade. Our state-of-the-art facility is equipped with the latest machines, an expert team of certified trainers, and programs designed for every fitness level — from beginner to pro.</p>
+      <button class="btn-primary" onclick="showPage('about')">Learn More</button>
+    </div>
+  </section>
+
+  <!-- Services Preview -->
+  <section class="home-services">
+    <div class="section-header">
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title">OUR <span>SERVICES</span></h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🏋️</div>
+        <div class="service-num">01</div>
+        <h3>Weight Training</h3>
+        <p>Full range of free weights, barbells, dumbbells, and resistance machines. Build strength and muscle with expert guidance.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🏃</div>
+        <div class="service-num">02</div>
+        <h3>Cardio Zone</h3>
+        <p>Modern treadmills, stationary bikes, rowing machines, and ellipticals to maximize your cardiovascular fitness.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🥊</div>
+        <div class="service-num">03</div>
+        <h3>Boxing & MMA</h3>
+        <p>Full-sized boxing ring, heavy bags, speed bags, and certified combat sports coaches for all skill levels.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🧑‍💼</div>
+        <div class="service-num">04</div>
+        <h3>Personal Training</h3>
+        <p>One-on-one sessions with certified personal trainers. Custom programs tailored to your specific goals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo">FITNESS<span>CLUB</span></span>
+        <p>Westridge 3, Rawalpindi. Your transformation starts here. Join hundreds of members who have already changed their lives.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showPage('trainers')">Trainers</a></li>
+          <li><a href="#" onclick="showPage('membership')">Membership</a></li>
+          <li><a href="#" onclick="showPage('about')">About</a></li>
+          <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">📍 Westridge 3, Rawalpindi</a></li>
+          <li><a href="#">📞 0332-5421581</a></li>
+          <li><a href="#">✉️ m.raheel3214@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Fitness Club. All rights reserved. Rawalpindi, Pakistan.</p>
+      <div class="social-links">
+        <div class="social-link">f</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📷</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 2 — TRAINERS
+══════════════════════════════════ -->
+<div class="page" id="page-trainers">
+  <div class="page-hero">
+    <h1>OUR <span>TRAINERS</span></h1>
+    <p>Meet the certified professionals dedicated to your transformation</p>
+  </div>
+
+  <section class="trainers-section">
+    <div class="trainers-grid">
+      <div class="trainer-card">
+        <div class="trainer-img">
+          <div class="trainer-img-icon">👨‍💪</div>
+          <div class="trainer-badge">Weight Training</div>
+        </div>
+        <div class="trainer-info">
+          <h3>Ahmed Raza</h3>
+          <div class="role">Head Strength Coach</div>
+          <p>NCSA certified trainer with 8+ years of experience specializing in powerlifting and bodybuilding transformations.</p>
+          <div class="trainer-stats">
+            <div class="t-stat"><span>8+</span><small>Years Exp.</small></div>
+            <div class="t-stat"><span>200+</span><small>Clients</small></div>
+            <div class="t-stat"><span>NSCA</span><small>Certified</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="trainer-img">
+          <div class="trainer-img-icon">👩‍💪</div>
+          <div class="trainer-badge">Cardio</div>
+        </div>
+        <div class="trainer-info">
+          <h3>Sara Khan</h3>
+          <div class="role">Cardio & HIIT Specialist</div>
+          <p>ACE certified coach focused on high-intensity interval training and endurance development for all fitness levels.</p>
+          <div class="trainer-stats">
+            <div class="t-stat"><span>6+</span><small>Years Exp.</small></div>
+            <div class="t-stat"><span>150+</span><small>Clients</small></div>
+            <div class="t-stat"><span>ACE</span><small>Certified</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="trainer-img">
+          <div class="trainer-img-icon">🥊</div>
+          <div class="trainer-badge">Boxing & MMA</div>
+        </div>
+        <div class="trainer-info">
+          <h3>Bilal Hussain</h3>
+          <div class="role">Combat Sports Coach</div>
+          <p>Former national-level boxer now training athletes and beginners in boxing technique, footwork, and MMA fundamentals.</p>
+          <div class="trainer-stats">
+            <div class="t-stat"><span>10+</span><small>Years Exp.</small></div>
+            <div class="t-stat"><span>100+</span><small>Clients</small></div>
+            <div class="t-stat"><span>Pro</span><small>Boxer</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="trainer-img">
+          <div class="trainer-img-icon">🧑‍💼</div>
+          <div class="trainer-badge">Personal Training</div>
+        </div>
+        <div class="trainer-info">
+          <h3>Umar Farooq</h3>
+          <div class="role">Personal Trainer & Nutritionist</div>
+          <p>Combines certified personal training with nutrition counseling for a complete approach to fitness transformation.</p>
+          <div class="trainer-stats">
+            <div class="t-stat"><span>5+</span><small>Years Exp.</small></div>
+            <div class="t-stat"><span>120+</span><small>Clients</small></div>
+            <div class="t-stat"><span>ISSA</span><small>Certified</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2025 Fitness Club — Westridge 3, Rawalpindi</p>
+      <div class="social-links">
+        <div class="social-link">f</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📷</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 3 — MEMBERSHIP + BMI
+══════════════════════════════════ -->
+<div class="page" id="page-membership">
+  <div class="page-hero">
+    <h1>MEMBERSHIP <span>PLANS</span></h1>
+    <p>Choose a plan that fits your goals and budget</p>
+  </div>
+
+  <section class="membership-section">
+    <div class="section-header">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">PICK YOUR <span>PLAN</span></h2>
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card">
+        <div class="plan-name">Basic</div>
+        <div class="plan-price">
+          <span class="currency">PKR</span>
+          <span class="amount">2,500</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>Gym access (6AM–8PM)</li>
+          <li>Weight training area</li>
+          <li>Cardio machines</li>
+          <li>Locker room access</li>
+          <li>Free orientation</li>
+        </ul>
+        <button class="btn-plan" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-badge">Popular</div>
+        <div class="plan-name">Standard</div>
+        <div class="plan-price">
+          <span class="currency">PKR</span>
+          <span class="amount">4,000</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>All-day gym access</li>
+          <li>All Basic features</li>
+          <li>Boxing classes (2/week)</li>
+          <li>1 PT session/month</li>
+          <li>Diet consultation</li>
+          <li>Progress tracking</li>
+        </ul>
+        <button class="btn-plan" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">
+          <span class="currency">PKR</span>
+          <span class="amount">7,000</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>24/7 gym access</li>
+          <li>All Standard features</li>
+          <li>Unlimited PT sessions</li>
+          <li>Custom diet plan</li>
+          <li>Supplement guidance</li>
+          <li>Body composition analysis</li>
+          <li>Priority booking</li>
+        </ul>
+        <button class="btn-plan" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Student</div>
+        <div class="plan-price">
+          <span class="currency">PKR</span>
+          <span class="amount">1,800</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>Valid student ID required</li>
+          <li>Gym access (9AM–5PM)</li>
+          <li>Weight + cardio area</li>
+          <li>Group classes</li>
+          <li>Locker room access</li>
+        </ul>
+        <button class="btn-plan" onclick="showPage('contact')">Get Started</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Couple</div>
+        <div class="plan-price">
+          <span class="currency">PKR</span>
+          <span class="amount">6,500</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>2 memberships included</li>
+          <li>All-day gym access</li>
+          <li>All Standard features</li>
+          <li>2 joint PT sessions/mo</li>
+          <li>Couples fitness plan</li>
+        </ul>
+        <button class="btn-plan" onclick="showPage('contact')">Get Started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BMI Calculator -->
+  <section class="bmi-section">
+    <div class="bmi-container">
+      <div class="section-label">Health Tool</div>
+      <h2 class="section-title">BMI <span>CALCULATOR</span></h2>
+      <p style="color:var(--text-muted); margin-top:.5rem;">Check your Body Mass Index and get personalised advice</p>
+      <div class="bmi-form" id="bmiForm">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="bmiName" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="bmiGender">
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="bmiAge" placeholder="e.g. 25" min="10" max="100">
+        </div>
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="bmiWeight" placeholder="e.g. 70" min="30" max="250">
+        </div>
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" id="bmiHeight" placeholder="e.g. 175" min="100" max="250">
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button class="bmi-btn" onclick="calcBMI()" style="width:100%;">Calculate BMI</button>
+        </div>
+        <div class="bmi-result" id="bmiResult">
+          <div class="bmi-value" id="bmiValue"></div>
+          <div class="bmi-cat" id="bmiCat"></div>
+          <div class="bmi-msg" id="bmiMsg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2025 Fitness Club — Westridge 3, Rawalpindi</p>
+      <div class="social-links">
+        <div class="social-link">f</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📷</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 4 — ABOUT / GALLERY
+══════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div class="page-hero">
+    <h1>ABOUT <span>US</span></h1>
+    <p>A decade of transforming bodies and building community</p>
+  </div>
+
+  <section class="about-section">
+    <div>
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">MORE THAN<span> A GYM</span></h2>
+      <p class="section-body">Fitness Club was founded with a single mission: to make elite fitness accessible to everyone in Rawalpindi. Since our opening, we have grown into one of the city's most trusted training facilities — a place where beginners become athletes, and athletes become champions.</p>
+      <p class="section-body">Our team of certified trainers brings expertise from powerlifting, boxing, athletics, and nutrition. Whether you're just starting out or training for competition, we build custom programs around your goals.</p>
+      <div class="about-blocks">
+        <div class="about-block">
+          <div class="about-block-icon">🏆</div>
+          <div>
+            <h4>Award-Winning Facility</h4>
+            <p>Recognised as Rawalpindi's top fitness facility two years running.</p>
+          </div>
+        </div>
+        <div class="about-block">
+          <div class="about-block-icon">🎯</div>
+          <div>
+            <h4>Goal-Oriented Training</h4>
+            <p>Every program is tailored around your personal goals and timeline.</p>
+          </div>
+        </div>
+        <div class="about-block">
+          <div class="about-block-icon">🤝</div>
+          <div>
+            <h4>Strong Community</h4>
+            <p>500+ active members who motivate and support each other every day.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="gallery-grid">
+        <div class="gallery-item" style="background:linear-gradient(135deg,#1a0505,#2a1010); font-size:5rem;">🏋️</div>
+        <div class="gallery-item" style="background:linear-gradient(135deg,#0a0a1a,#0a1a2a);">🏃</div>
+        <div class="gallery-item" style="background:linear-gradient(135deg,#0a1a0a,#1a2a0a);">🥊</div>
+        <div class="gallery-item" style="background:linear-gradient(135deg,#1a1a0a,#2a2a0a);">💪</div>
+        <div class="gallery-item" style="background:linear-gradient(135deg,#1a0a1a,#2a0a2a);">🧘</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="values-section">
+    <div class="section-header">
+      <div class="section-label">Numbers</div>
+      <h2 class="section-title">BY THE <span>NUMBERS</span></h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-num">500+</div>
+        <div class="value-label">Active Members</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">15+</div>
+        <div class="value-label">Certified Trainers</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">10+</div>
+        <div class="value-label">Years Open</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">3</div>
+        <div class="value-label">Training Zones</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">95%</div>
+        <div class="value-label">Member Satisfaction</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">24/7</div>
+        <div class="value-label">Premium Access</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2025 Fitness Club — Westridge 3, Rawalpindi</p>
+      <div class="social-links">
+        <div class="social-link">f</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📷</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 5 — CONTACT
+══════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="page-hero">
+    <h1>CONTACT <span>US</span></h1>
+    <p>Get in touch — we'd love to help you start your fitness journey</p>
+  </div>
+
+  <section class="contact-section">
+    <div class="contact-info">
+      <div class="section-label">Reach Us</div>
+      <h2 class="section-title">LET'S <span>TALK</span></h2>
+      <div style="margin-top:2rem;">
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h4>Address</h4>
+            <p>Westridge 3, Rawalpindi,<br>Punjab, Pakistan</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h4>Phone</h4>
+            <p>0332-5421581</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <h4>Email</h4>
+            <p>m.raheel3214@gmail.com</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <h4>Hours</h4>
+            <p>Mon–Fri: 5AM – 12AM<br>Sat–Sun: 7AM – 10PM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-wrap">
+      <div class="section-label">Send a Message</div>
+      <h2 class="section-title" style="margin-bottom:2rem;">GET IN <span>TOUCH</span></h2>
+      <div class="form-success" id="formSuccess">
+        ✅ Thank you! Your message has been sent. We'll contact you within 24 hours.
+      </div>
+      <div class="contact-form" id="contactForm">
+        <div class="form-row">
+          <input type="text" id="cfName" placeholder="Your Full Name" required>
+          <input type="tel" id="cfPhone" placeholder="Phone Number" required>
+        </div>
+        <input type="email" id="cfEmail" placeholder="Email Address">
+        <select id="cfService">
+          <option value="">Select a Service / Membership</option>
+          <option>Basic Membership</option>
+          <option>Standard Membership</option>
+          <option>Premium Membership</option>
+          <option>Student Membership</option>
+          <option>Couple Membership</option>
+          <option>Personal Training</option>
+          <option>Boxing Classes</option>
+          <option>General Enquiry</option>
+        </select>
+        <textarea id="cfMessage" placeholder="Your message or questions..."></textarea>
+        <button class="contact-submit" onclick="submitForm()">Send Message →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hours -->
+  <section class="hours-section">
+    <div class="section-header">
+      <div class="section-label">Schedule</div>
+      <h2 class="section-title">OPENING <span>HOURS</span></h2>
+    </div>
+    <div class="hours-grid">
+      <div class="hours-card">
+        <h3>🏋️ Main Gym Floor</h3>
+        <div class="hours-row"><span class="day">Monday – Friday</span><span class="time">5:00 AM – 12:00 AM</span></div>
+        <div class="hours-row"><span class="day">Saturday</span><span class="time">7:00 AM – 10:00 PM</span></div>
+        <div class="hours-row"><span class="day">Sunday</span><span class="time">8:00 AM – 8:00 PM</span></div>
+      </div>
+      <div class="hours-card">
+        <h3>🥊 Boxing Classes</h3>
+        <div class="hours-row"><span class="day">Mon / Wed / Fri</span><span class="time">6:00 AM & 6:00 PM</span></div>
+        <div class="hours-row"><span class="day">Tuesday / Thursday</span><span class="time">7:00 PM – 8:30 PM</span></div>
+        <div class="hours-row"><span class="day">Saturday</span><span class="time">10:00 AM – 12:00 PM</span></div>
+      </div>
+      <div class="hours-card">
+        <h3>🧑‍💼 Personal Training</h3>
+        <div class="hours-row"><span class="day">Monday – Saturday</span><span class="time">By Appointment</span></div>
+        <div class="hours-row"><span class="day">Earliest slot</span><span class="time">5:30 AM</span></div>
+        <div class="hours-row"><span class="day">Last slot</span><span class="time">9:00 PM</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo">FITNESS<span>CLUB</span></span>
+        <p>Westridge 3, Rawalpindi. Pakistan's leading training facility committed to your transformation.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showPage('trainers')">Trainers</a></li>
+          <li><a href="#" onclick="showPage('membership')">Membership</a></li>
+          <li><a href="#" onclick="showPage('about')">About</a></li>
+          <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">📍 Westridge 3, Rawalpindi</a></li>
+          <li><a href="#">📞 0332-5421581</a></li>
+          <li><a href="#">✉️ m.raheel3214@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Fitness Club. All rights reserved. Rawalpindi, Pakistan.</p>
+      <div class="social-links">
+        <div class="social-link">f</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📷</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ── PAGE NAVIGATION ──
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const link = document.getElementById('nav-' + name);
+    if (link) link.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('navLinks').classList.remove('open');
+    return false;
+  }
+
+  // ── HAMBURGER ──
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // ── BMI CALCULATOR ──
+  function calcBMI() {
+    const name = document.getElementById('bmiName').value || 'You';
+    const weight = parseFloat(document.getElementById('bmiWeight').value);
+    const height = parseFloat(document.getElementById('bmiHeight').value);
+    const age = parseInt(document.getElementById('bmiAge').value);
+
+    if (!weight || !height) {
+      alert('Please enter your weight and height.');
+      return;
+    }
+    const bmi = weight / ((height / 100) ** 2);
+    const bmiRound = bmi.toFixed(1);
+
+    let cat, msg;
+    if (bmi < 18.5) {
+      cat = '⚠️ Underweight';
+      msg = `Hi ${name}! Your BMI of ${bmiRound} is below the healthy range. We recommend our nutrition counselling and a strength-building program to help you gain healthy muscle mass. Our trainers can design a plan just for you!`;
+    } else if (bmi < 25) {
+      cat = '✅ Normal Weight';
+      msg = `Great job, ${name}! Your BMI of ${bmiRound} is in the healthy range. Keep it up with our Standard or Premium membership to maintain your fitness and continue improving your strength and endurance.`;
+    } else if (bmi < 30) {
+      cat = '⚠️ Overweight';
+      msg = `Hi ${name}! Your BMI of ${bmiRound} suggests you are slightly overweight. Our cardio zone, boxing classes, and personal training sessions can help you achieve your ideal weight. Let's get started!`;
+    } else {
+      cat = '🔴 Obese';
+      msg = `Hi ${name}! Your BMI of ${bmiRound} indicates obesity. We have guided programs specifically designed to help you lose weight safely and effectively. Our personal trainers will be with you every step of the way.`;
+    }
+
+    document.getElementById('bmiValue').textContent = 'BMI: ' + bmiRound;
+    document.getElementById('bmiCat').textContent = cat;
+    document.getElementById('bmiMsg').textContent = msg;
+    document.getElementById('bmiResult').classList.add('show');
+  }
+
+  // ── CONTACT FORM ──
+  function submitForm() {
+    const name = document.getElementById('cfName').value;
+    const phone = document.getElementById('cfPhone').value;
+    if (!name || !phone) {
+      alert('Please enter your name and phone number.');
+      return;
+    }
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('formSuccess').classList.add('show');
+  }
+</script>
+</body>
+</html>
